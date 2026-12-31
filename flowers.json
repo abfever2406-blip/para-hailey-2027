@@ -1,1 +1,7 @@
-PLACEHOLDER_JSON
+{
+  "title": "Para Hailey",
+  "flowers": [
+    {"id": 0, "x": 1.2, "z": 5.1, "sway": 1.0, "phase": 0.02, "scale": 1.0}
+  ],
+  "note": "Run python3 generate_flowers.py to regenerate full data"
+}

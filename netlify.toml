@@ -1,0 +1,19 @@
+# Configuración para Netlify (sitio estático)
+# https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  publish = "."
+  # No hay comando de build: es HTML puro
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Opcional: redirigir /face a /face.html si se usa clean URLs
+[[redirects]]
+  from = "/face"
+  to = "/face.html"
+  status = 200

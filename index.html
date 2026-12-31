@@ -1,1 +1,164 @@
-PLACEHOLDER_INDEX2
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Para Hailey — Experiencia interactiva de Año Nuevo">
+<title>Para Hailey ❤️</title>
+<style>
+  :root { --red: #c41e3a; --gold: #ffd700; --dark: #050510; --paper: #fffaf5; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--dark); color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif; overflow-x: hidden; }
+  .hero { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .hero h1 { font-size: clamp(2.4rem, 8vw, 4.2rem); color: var(--gold); text-shadow: 0 0 28px rgba(196, 30, 58, 0.55); margin-bottom: 10px; }
+  .hero p { font-size: clamp(1rem, 3vw, 1.4rem); opacity: 0.8; margin-bottom: 36px; }
+  .scroll-hint { font-size: 2rem; animation: bounce 1.6s infinite; opacity: 0.65; }
+  @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+  .field-section { min-height: 280vh; position: relative; }
+  #field-canvas { position: sticky; top: 0; width: 100%; height: 100vh; display: block; }
+  .butterfly-section { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .butterfly { font-size: clamp(70px, 18vw, 130px); filter: drop-shadow(0 0 18px rgba(255,255,255,0.45)); opacity: 0; transform: translateX(-80px) scale(0.4); transition: all 1s cubic-bezier(0.22, 1, 0.36, 1); }
+  .butterfly.visible { opacity: 1; transform: translateX(0) scale(1); }
+  .letter-section { min-height: 110vh; display: flex; align-items: center; justify-content: center; padding: 30px 16px; }
+  .letter-card { max-width: 460px; width: 100%; opacity: 0; transform: translateY(50px) scale(0.96); transition: all 0.7s ease; }
+  .letter-card.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .envelope { width: 190px; height: 115px; background: var(--red); margin: 0 auto 18px; position: relative; border-radius: 8px; cursor: pointer; box-shadow: 0 6px 24px rgba(196,30,58,0.35); }
+  .envelope:hover { transform: scale(1.04); }
+  .envelope::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 58px; background: #a01830; clip-path: polygon(0 0, 50% 55%, 100% 0); }
+  .envelope.opened { animation: openEnv 0.9s forwards; }
+  @keyframes openEnv { 50% { transform: scaleY(0.12); opacity: 0.6; } 100% { transform: scaleY(0); opacity: 0; height: 0; margin: 0; } }
+  .letter-paper { display: none; background: var(--paper); color: #222; padding: 24px 20px; border-radius: 12px; line-height: 1.55; font-size: 1.05rem; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+  .letter-paper p { margin-bottom: 12px; }
+  .letter-paper .sign { text-align: right; font-weight: bold; color: var(--red); margin-top: 16px; }
+  .question-section { min-height: 75vh; display: flex; align-items: center; justify-content: center; padding: 30px 16px; }
+  .question-box { text-align: center; opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+  .question-box.visible { opacity: 1; transform: translateY(0); }
+  .question-box h2 { font-size: clamp(1.5rem, 5vw, 2.1rem); margin-bottom: 24px; line-height: 1.25; }
+  .btn-group { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn { background: var(--red); color: #fff; border: none; padding: 14px 36px; font-size: 1.15rem; border-radius: 36px; cursor: pointer; font-weight: 600; box-shadow: 0 5px 16px rgba(196,30,58,0.35); }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { background: #e03050; }
+  .bouquet-section { min-height: 85vh; display: none; align-items: center; justify-content: center; padding: 30px 16px; text-align: center; }
+  .bouquet-section.show { display: flex; }
+  .bouquet-section canvas { max-width: 280px; width: 100%; border-radius: 12px; border: 3px solid var(--red); margin: 14px auto; cursor: pointer; }
+  .note { background: #fffde7; color: #333; padding: 10px 20px; border-radius: 6px; display: inline-block; font-style: italic; font-weight: 600; transform: rotate(-2deg); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  footer { text-align: center; padding: 30px 16px; opacity: 0.45; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<section class="hero">
+  <h1>Para Hailey</h1>
+  <p>Desliza hacia abajo</p>
+  <div class="scroll-hint">↓</div>
+</section>
+<section class="field-section" id="field">
+  <canvas id="field-canvas"></canvas>
+</section>
+<section class="butterfly-section">
+  <div class="butterfly" id="butterfly">🦋</div>
+</section>
+<section class="letter-section" id="letter-sec">
+  <div class="letter-card" id="letter-card">
+    <div class="envelope" id="envelope"></div>
+    <div class="letter-paper" id="letter-paper">
+      <p>Querida Hailey,</p>
+      <p>Este año ha sido verdaderamente grandioso desde que te conocí. Me siento muy afortunado de estar a tu lado cada día.</p>
+      <p>Siento un amor inmenso por ti y espero con todo mi corazón seguir a tu lado el próximo año y muchos más.</p>
+      <p>Te amo mucho.</p>
+      <p class="sign">ATT: Angel</p>
+    </div>
+  </div>
+</section>
+<section class="question-section">
+  <div class="question-box" id="question-box">
+    <h2>¿Quieres iniciar el 2027 conmigo?</h2>
+    <div class="btn-group">
+      <button class="btn" id="btn-si">Sí</button>
+      <button class="btn" id="btn-no">No</button>
+    </div>
+  </div>
+</section>
+<section class="bouquet-section" id="bouquet-sec">
+  <div>
+    <h2 style="margin-bottom:14px;">Un ramo de Lilys para ti 💐</h2>
+    <canvas id="bouquet-canvas" width="280" height="240"></canvas>
+    <div class="note">For You</div>
+    <p style="margin-top:14px; opacity:0.75;">Toca el ramo</p>
+  </div>
+</section>
+<footer>Generado con Python · HTML · JS · CSS · Hecho con ❤️ por Angel</footer>
+<script>
+const canvas = document.getElementById('field-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, flowers = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+fetch('flowers.json').then(r => r.json()).then(data => { flowers = data.flowers; requestAnimationFrame(animate); }).catch(() => {
+  for (let i = 0; i < 120; i++) flowers.push({ x: (Math.random()-0.5)*9, z: Math.random()*15+0.5, sway: Math.random()*Math.PI*2, phase: 0.015+Math.random()*0.02, scale: 0.8+Math.random()*0.4 });
+  requestAnimationFrame(animate);
+});
+function project(x, z) { const scale = Math.min(W,H)*0.48/(z+1.4); return { sx: W/2 + x*scale, sy: H*0.68 + z*9, scale }; }
+function drawLily(sx, sy, scale, t, alpha) {
+  const s = Math.max(2, scale*0.68);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(sx, sy);
+  ctx.strokeStyle = '#2e8b57'; ctx.lineWidth = Math.max(1, s*0.11);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(s*0.3, -s*1.4, Math.sin(t)*s*0.22, -s*2.4); ctx.stroke();
+  ctx.fillStyle = '#c41e3a';
+  for (let i=0;i<6;i++) { const a = (i/6)*Math.PI*2 + t*0.18; ctx.beginPath(); ctx.ellipse(Math.cos(a)*s*0.3, Math.sin(a)*s*0.18 - s*1.2, s*0.46, s*0.22, a, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = '#ffd700'; ctx.beginPath(); ctx.arc(Math.sin(t)*s*0.07, -s*1.2, s*0.13, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+let scrollProgress = 0;
+function onScroll() { const field = document.getElementById('field'); const rect = field.getBoundingClientRect(); const total = field.offsetHeight - window.innerHeight; scrollProgress = Math.max(0, Math.min(1, -rect.top / Math.max(1, total))); }
+window.addEventListener('scroll', onScroll, { passive: true });
+let time = 0;
+function animate() {
+  ctx.fillStyle = '#050510'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = '#fff';
+  for (let i=0;i<45;i++) { const sx = (Math.sin(i*19.3)*0.5+0.5)*W; const sy = (Math.cos(i*27.1)*0.18+0.08)*H; ctx.globalAlpha = 0.2 + Math.sin(time*0.6+i)*0.25; ctx.fillRect(sx, sy, 1.1, 1.1); }
+  ctx.globalAlpha = 1;
+  const count = Math.floor(scrollProgress * flowers.length);
+  flowers.slice(0, Math.max(15, count)).forEach(f => {
+    f.sway = (f.sway||0) + (f.phase||0.02);
+    const px = f.x + Math.sin(f.sway)*0.15;
+    const p = project(px, f.z);
+    if (p.sx>-40 && p.sx<W+40 && p.scale>0.1) drawLily(p.sx, p.sy, p.scale*(f.scale||1), f.sway, Math.min(1, scrollProgress*1.4));
+  });
+  if (scrollProgress > 0.35) {
+    const wm = project(0, 13.5); const a = Math.min(1, (scrollProgress-0.35)*2.5);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(wm.sx, wm.sy - wm.scale*30);
+    ctx.fillStyle = '#8b4513'; ctx.fillRect(-wm.scale*5.5, 0, wm.scale*11, wm.scale*38);
+    ctx.fillStyle = '#eee'; ctx.save(); ctx.rotate(time*0.32);
+    for (let i=0;i<4;i++) { ctx.rotate(Math.PI/2); ctx.fillRect(0, -wm.scale*3, wm.scale*32, wm.scale*4); }
+    ctx.restore(); ctx.restore();
+  }
+  time += 0.016; requestAnimationFrame(animate);
+}
+const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.35 });
+observer.observe(document.getElementById('butterfly'));
+observer.observe(document.getElementById('letter-card'));
+observer.observe(document.getElementById('question-box'));
+document.getElementById('envelope').addEventListener('click', function() { this.classList.add('opened'); setTimeout(() => { document.getElementById('letter-paper').style.display = 'block'; }, 550); });
+document.getElementById('btn-si').addEventListener('click', () => { document.getElementById('bouquet-sec').classList.add('show'); document.getElementById('bouquet-sec').scrollIntoView({ behavior: 'smooth' }); drawBouquet(); });
+document.getElementById('btn-no').addEventListener('click', () => { document.getElementById('letter-sec').scrollIntoView({ behavior: 'smooth' }); });
+document.getElementById('bouquet-canvas').addEventListener('click', () => { window.open('face.html', '_blank'); });
+function drawBouquet() {
+  const bc = document.getElementById('bouquet-canvas'); const bctx = bc.getContext('2d');
+  bctx.fillStyle = '#111'; bctx.fillRect(0,0,bc.width,bc.height);
+  for (let i=0;i<11;i++) {
+    const x = 140 + Math.cos(i*0.55)*34 + (Math.random()-0.5)*12;
+    const y = 142 - Math.sin(i*0.45)*24;
+    bctx.save(); bctx.translate(x,y);
+    bctx.strokeStyle = '#2e8b57'; bctx.lineWidth = 3;
+    bctx.beginPath(); bctx.moveTo(0,40); bctx.lineTo(0,0); bctx.stroke();
+    bctx.fillStyle = '#c41e3a';
+    for (let p=0;p<6;p++) { const a = (p/6)*Math.PI*2; bctx.beginPath(); bctx.ellipse(Math.cos(a)*9, Math.sin(a)*5.5-12, 14, 6.5, a, 0, Math.PI*2); bctx.fill(); }
+    bctx.fillStyle = '#ffd700'; bctx.beginPath(); bctx.arc(0,-12,3.8,0,Math.PI*2); bctx.fill();
+    bctx.restore();
+  }
+  bctx.fillStyle = '#fff'; bctx.fillRect(132,168,16,34);
+}
+</script>
+</body>
+</html>
